@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acidification des Océans — Carte Mentale V4 Finale</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #020c1b;
+    --blue: #1e90c8;
+    --teal: #00c9b1;
+    --green: #34d399;
+    --amber: #f5a623;
+    --pink: #f472b6;
+    --red: #ef4444;
+    --orange: #fb923c;
+    --lav: #a78bfa;
+    --white: rgba(255,255,255,0.85);
+    --muted: rgba(255,255,255,0.45);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--white);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background:
+      radial-gradient(ellipse at 15% 85%, rgba(30,144,200,.07) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 15%, rgba(0,201,177,.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(167,139,250,.03) 0%, transparent 65%);
+    pointer-events:none; z-index:0;
+  }
+
+  /* ── HEADER ── */
+  .hero {
+    text-align:center;
+    padding: 2.5rem 1rem 1.5rem;
+    position:relative; z-index:10;
+  }
+  .hero h1 {
+    font-family:'Playfair Display',serif;
+    font-size: clamp(1.6rem,4vw,2.6rem);
+    letter-spacing:.04em; color:#fff;
+    margin-bottom:.4rem;
+  }
+  .hero h1 em { color:var(--teal); font-style:normal; }
+  .hero p {
+    font-size:.72rem; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--muted);
+  }
+
+  /* ── STICKY NAV ── */
+  .nav {
+    position:sticky; top:0; z-index:100;
+    display:flex; justify-content:center; flex-wrap:wrap;
+    gap:.35rem; padding:.7rem 1rem;
+    background:rgba(2,12,27,.94);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .tab {
+    padding:.38rem .85rem;
+    border-radius:20px;
+    border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.04);
+    color:var(--muted);
+    font-size:.7rem; letter-spacing:.06em;
+    cursor:pointer; transition:all .22s;
+  }
+  .tab:hover { background:rgba(255,255,255,.08); color:#fff; }
+  .tab.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+
+  /* ── SECTIONS ── */
+  .section { display:none; }
+  .section.active { display:block; }
+
+  .wrap {
+    max-width:1200px; margin:0 auto;
+    padding:0 1.25rem 4rem;
+    position:relative; z-index:10;
+  }
+
+  /* ── SECTION TITLE ── */
+  .stitle {
+    font-family:'Playfair Display',serif;
+    font-size:1.1rem; color:#fff;
+    margin:2rem 0 1.1rem;
+    padding-left:.8rem;
+    border-left:3px solid var(--teal);
+    display:flex; align-items:center; gap:.5rem;
+  }
+
+  /* ── INTRO BOX ── */
+  .intro {
+    background:rgba(30,144,200,.07);
+    border:1px solid rgba(30,144,200,.2);
+    border-radius:16px;
+    padding:1.5rem;
+    margin-bottom:1.8rem;
+    position:relative; overflow:hidden;
+  }
+  .intro::after {
+    content:'🌊';
+    position:absolute; right:1rem; top:1rem;
+    font-size:3.5rem; opacity:.08;
+  }
+  .intro p { font-size:.87rem; line-height:1.75; color:rgba(255,255,255,.8); }
+  .intro .formula {
+    margin-top:.8rem; padding:.5rem .8rem;
+    background:rgba(0,201,177,.1);
+    border-radius:8px;
+    font-family:monospace; font-size:.78rem; color:var(--teal);
+    letter-spacing:.04em;
+  }
+  .intro strong { color:#fff; }
+
+  /* ── STAT ROW ── */
+  .stat-row {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:.8rem; margin-bottom:1.8rem;
+  }
+  .stat {
+    background:rgba(30,144,200,.07);
+    border:1px solid rgba(30,144,200,.18);
+    border-radius:12px;
+    padding:.85rem .9rem;
+    text-align:center;
+    opacity:0; animation:fadeUp .4s ease forwards;
+  }
+  .stat-val { font-family:'Playfair Display',serif; font-size:1.2rem; color:var(--teal); }
+  .stat-lbl { font-size:.66rem; color:var(--muted); margin-top:.2rem; line-height:1.4; }
+
+  /* ── CARD GRID ── */
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:1.2rem; }
+  .grid-2 { grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+
+  .card {
+    border-radius:14px;
+    padding:1.2rem 1.2rem 1rem;
+    border:1px solid rgba(255,255,255,.07);
+    backdrop-filter:blur(6px);
+    transition:transform .25s, box-shadow .25s;
+    opacity:0; animation:fadeUp .4s ease forwards;
+    position:relative; overflow:hidden;
+  }
+  .card:hover { transform:translateY(-3px); box-shadow:0 18px 36px rgba(0,0,0,.35); }
+  .card::before {
+    content:''; position:absolute;
+    top:0; left:0; right:0; height:3px;
+    border-radius:14px 14px 0 0;
+  }
+
+  /* color variants */
+  .c-blue   { background:rgba(30,144,200,.08); }  .c-blue::before  { background:linear-gradient(90deg,var(--blue),var(--teal)); }
+  .c-teal   { background:rgba(0,201,177,.08); }   .c-teal::before  { background:linear-gradient(90deg,var(--teal),#00e5cc); }
+  .c-green  { background:rgba(52,211,153,.08); }  .c-green::before { background:linear-gradient(90deg,var(--green),#6ee7b7); }
+  .c-amber  { background:rgba(245,166,35,.08); }  .c-amber::before { background:linear-gradient(90deg,var(--amber),#fbbf24); }
+  .c-pink   { background:rgba(244,114,182,.08); } .c-pink::before  { background:linear-gradient(90deg,var(--pink),#f9a8d4); }
+  .c-lav    { background:rgba(167,139,250,.08); } .c-lav::before   { background:linear-gradient(90deg,var(--lav),#c4b5fd); }
+  .c-red    { background:rgba(239,68,68,.08); }   .c-red::before   { background:linear-gradient(90deg,var(--red),#f87171); }
+  .c-orange { background:rgba(251,146,60,.08); }  .c-orange::before{ background:linear-gradient(90deg,var(--orange),#fdba74); }
+  .c-dark   { background:rgba(255,255,255,.03); } .c-dark::before  { background:linear-gradient(90deg,var(--blue),var(--lav)); }
+
+  .card-hd {
+    display:flex; align-items:center; gap:.6rem; margin-bottom:.85rem;
+  }
+  .card-ic {
+    width:34px; height:34px; border-radius:9px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1rem; flex-shrink:0;
+    background:rgba(255,255,255,.06);
+  }
+  .card-title {
+    font-family:'Playfair Display',serif;
+    font-size:.88rem; color:#fff; line-height:1.2;
+  }
+  .card-title small {
+    display:block; font-family:'DM Sans',sans-serif;
+    font-size:.6rem; letter-spacing:.1em;
+    text-transform:uppercase; opacity:.4;
+    font-weight:300; margin-top:1px;
+  }
+
+  /* badge */
+  .badge {
+    display:inline-block; font-size:.6rem;
+    letter-spacing:.1em; text-transform:uppercase;
+    padding:2px 8px; border-radius:20px; margin-bottom:.7rem;
+  }
+  .b-blue   { background:rgba(30,144,200,.2);  color:var(--blue); }
+  .b-teal   { background:rgba(0,201,177,.2);   color:var(--teal); }
+  .b-green  { background:rgba(52,211,153,.2);  color:var(--green); }
+  .b-amber  { background:rgba(245,166,35,.2);  color:var(--amber); }
+  .b-pink   { background:rgba(244,114,182,.2); color:var(--pink); }
+  .b-lav    { background:rgba(167,139,250,.2); color:var(--lav); }
+  .b-red    { background:rgba(239,68,68,.2);   color:var(--red); }
+  .b-orange { background:rgba(251,146,60,.2);  color:var(--orange); }
+
+  /* leaves */
+  .leaves { display:flex; flex-direction:column; gap:.38rem; }
+  .leaf {
+    display:flex; align-items:flex-start; gap:.5rem;
+    padding:.45rem .65rem; border-radius:7px;
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.05);
+    font-size:.79rem; color:rgba(255,255,255,.72);
+    transition:background .18s,color .18s; line-height:1.45; cursor:default;
+  }
+  .leaf:hover { background:rgba(255,255,255,.08); color:#fff; }
+  .dot {
+    width:6px; height:6px; border-radius:50%;
+    flex-shrink:0; margin-top:5px;
+  }
+  .d-blue   { background:var(--blue); }
+  .d-teal   { background:var(--teal); }
+  .d-green  { background:var(--green); }
+  .d-amber  { background:var(--amber); }
+  .d-pink   { background:var(--pink); }
+  .d-lav    { background:var(--lav); }
+  .d-red    { background:var(--red); }
+  .d-orange { background:var(--orange); }
+
+  /* explanation block inside card */
+  .explain {
+    margin-top:.75rem;
+    padding:.65rem .75rem;
+    border-radius:8px;
+    background:rgba(255,255,255,.03);
+    border-left:2px solid rgba(255,255,255,.12);
+    font-size:.76rem; line-height:1.6;
+    color:rgba(255,255,255,.6);
+    font-style:italic;
+  }
+  .explain strong { color:rgba(255,255,255,.85); font-style:normal; }
+
+  /* pH bar */
+  .ph-wrap { margin:.75rem 0 .3rem; }
+  .ph-bar {
+    height:7px; border-radius:4px;
+    background:linear-gradient(90deg,#ff3333,#ff8800 30%,#ffdd00 50%,#00cc88 70%,#0077ff);
+    position:relative;
+  }
+  .ph-pin {
+    position:absolute; top:-17px; left:26%;
+    font-size:.66rem; color:#ff8800;
+    animation:blink 2s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+  .ph-labels {
+    display:flex; justify-content:space-between;
+    font-size:.58rem; color:var(--muted); margin-top:4px;
+  }
+
+  /* source tag */
+  .src {
+    display:inline-flex; align-items:center; gap:.3rem;
+    font-size:.58rem; letter-spacing:.08em; text-transform:uppercase;
+    padding:2px 7px; border-radius:20px;
+    background:rgba(255,255,255,.06);
+    color:rgba(255,255,255,.35); margin-top:.6rem;
+    border:1px solid rgba(255,255,255,.08);
+  }
+
+  /* ── DONUT SECTION ── */
+  .donut-wrap {
+    display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;
+    align-items:start;
+  }
+  @media(max-width:700px){ .donut-wrap { grid-template-columns:1fr; } }
+  .donut-diagram {
+    background:rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:16px;
+    padding:1.5rem;
+    text-align:center;
+    position:relative;
+  }
+  .donut-svg { width:220px; height:220px; }
+  .donut-legend { margin-top:1rem; display:flex; flex-direction:column; gap:.4rem; text-align:left; }
+  .leg-item {
+    display:flex; align-items:center; gap:.5rem;
+    font-size:.75rem; color:rgba(255,255,255,.65);
+  }
+  .leg-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+
+  /* ── TIMELINE ── */
+  .timeline {
+    position:relative;
+    padding-left:2.5rem;
+  }
+  .timeline::before {
+    content:''; position:absolute;
+    left:.95rem; top:0; bottom:0; width:2px;
+    background:linear-gradient(to bottom,var(--blue),var(--teal),var(--amber),var(--orange),var(--red));
+  }
+  .tl-item {
+    position:relative; margin-bottom:1.5rem;
+    opacity:0; animation:fadeUp .4s ease forwards;
+  }
+  .tl-dot {
+    position:absolute; left:-2.1rem; top:.55rem;
+    width:14px; height:14px; border-radius:50%;
+    border:2px solid var(--bg);
+  }
+  .y25 .tl-dot { background:var(--blue);   box-shadow:0 0 8px rgba(30,144,200,.7); }
+  .y30 .tl-dot { background:var(--teal);   box-shadow:0 0 8px rgba(0,201,177,.7); }
+  .y40 .tl-dot { background:var(--amber);  box-shadow:0 0 8px rgba(245,166,35,.7); }
+  .y50 .tl-dot { background:var(--orange); box-shadow:0 0 8px rgba(251,146,60,.7); }
+  .y60 .tl-dot { background:var(--red);    box-shadow:0 0 8px rgba(239,68,68,.7); }
+  .tl-year {
+    font-family:'Playfair Display',serif;
+    font-size:1rem; color:#fff; margin-bottom:.4rem;
+  }
+  .tl-steps { display:flex; flex-direction:column; gap:.3rem; }
+  .tl-step {
+    display:flex; align-items:flex-start; gap:.45rem;
+    font-size:.79rem; color:rgba(255,255,255,.6); line-height:1.4;
+  }
+  .arr { color:rgba(255,255,255,.2); flex-shrink:0; padding-top:1px; }
+  .tl-item:nth-child(1){animation-delay:.05s} .tl-item:nth-child(2){animation-delay:.12s}
+  .tl-item:nth-child(3){animation-delay:.19s} .tl-item:nth-child(4){animation-delay:.26s}
+  .tl-item:nth-child(5){animation-delay:.33s}
+
+  /* ── CAUSAL ── */
+  .causal { display:flex; flex-direction:column; gap:1rem; }
+  .ccard {
+    border-radius:14px; padding:1.1rem 1.2rem;
+    background:rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.07);
+    display:grid; grid-template-columns:auto 1fr;
+    gap:1rem; align-items:start;
+    opacity:0; animation:fadeLeft .4s ease forwards;
+    transition:background .2s;
+  }
+  .ccard:hover { background:rgba(255,255,255,.05); }
+  @keyframes fadeLeft { to { opacity:1; transform:translateX(0); } }
+  .ccard { transform:translateX(-14px); }
+  .ccard:nth-child(1){animation-delay:.05s} .ccard:nth-child(2){animation-delay:.15s} .ccard:nth-child(3){animation-delay:.25s}
+  .cnum {
+    width:36px; height:36px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Playfair Display',serif; font-size:1rem; font-weight:700;
+    flex-shrink:0;
+  }
+  .cnum-1 { background:rgba(30,144,200,.2); color:var(--blue); }
+  .cnum-2 { background:rgba(0,201,177,.2);  color:var(--teal); }
+  .cnum-3 { background:rgba(244,114,182,.2);color:var(--pink); }
+  .ctitle { font-weight:500; color:#fff; font-size:.88rem; margin-bottom:.3rem; }
+  .ctext { font-size:.79rem; color:rgba(255,255,255,.58); line-height:1.6; }
+  .ctext em { color:rgba(255,255,255,.88); font-style:normal; }
+
+  /* ── SOLUTIONS ── */
+  .sol-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1.1rem; }
+  .sol-card {
+    border-radius:12px; padding:1rem 1.1rem;
+    background:rgba(52,211,153,.06);
+    border:1px solid rgba(52,211,153,.18);
+    opacity:0; animation:fadeUp .4s ease forwards;
+    transition:transform .22s;
+  }
+  .sol-card:hover { transform:translateY(-3px); }
+  .sol-num {
+    font-family:'Playfair Display',serif;
+    font-size:1.4rem; color:var(--green); opacity:.5;
+    margin-bottom:.3rem;
+  }
+  .sol-title { font-weight:500; color:#fff; font-size:.85rem; margin-bottom:.4rem; }
+  .sol-text { font-size:.77rem; color:rgba(255,255,255,.58); line-height:1.55; }
+
+  /* ── PROJ STATS ── */
+  .proj-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:.9rem; margin-bottom:1.8rem;
+  }
+  .pstat {
+    border-radius:12px; padding:.9rem 1rem;
+    border:1px solid rgba(239,68,68,.2);
+    background:rgba(239,68,68,.06);
+    text-align:center;
+    opacity:0; animation:fadeUp .4s ease forwards;
+  }
+  .pstat-ic { font-size:1.4rem; margin-bottom:.25rem; }
+  .pstat-val { font-family:'Playfair Display',serif; font-size:1rem; color:var(--red); }
+  .pstat-lbl { font-size:.65rem; color:var(--muted); margin-top:.2rem; line-height:1.4; }
+
+  /* ── WARN BANNER ── */
+  .warn {
+    background:linear-gradient(135deg,rgba(239,68,68,.1),rgba(251,146,60,.07));
+    border:1px solid rgba(239,68,68,.22);
+    border-radius:14px; padding:1rem 1.2rem;
+    margin-bottom:1.5rem;
+    display:flex; align-items:center; gap:.75rem;
+  }
+  .warn p { font-size:.81rem; color:rgba(255,255,255,.68); line-height:1.5; }
+  .warn strong { color:var(--red); }
+
+  /* ── CENTRAL NODE ── */
+  .center-node {
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    margin:0 auto 2.2rem;
+    width:155px; height:155px; border-radius:50%;
+    background:radial-gradient(circle at 40% 40%,#1e90c8,#020c1b);
+    border:2px solid rgba(30,144,200,.6);
+    box-shadow:0 0 40px rgba(30,144,200,.35),0 0 80px rgba(30,144,200,.1);
+    text-align:center; color:#fff;
+    font-family:'Playfair Display',serif;
+    font-size:.88rem; line-height:1.3; padding:1rem;
+    animation:pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100%{box-shadow:0 0 40px rgba(30,144,200,.35),0 0 80px rgba(30,144,200,.1);}
+    50%{box-shadow:0 0 60px rgba(30,144,200,.5),0 0 120px rgba(30,144,200,.15);}
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp { to { opacity:1; transform:translateY(0); } }
+  .card { transform:translateY(14px); }
+  .stat { transform:translateY(10px); }
+  .pstat { transform:translateY(10px); }
+  .sol-card { transform:translateY(10px); }
+  .card:nth-child(1){animation-delay:.04s} .card:nth-child(2){animation-delay:.1s}
+  .card:nth-child(3){animation-delay:.16s} .card:nth-child(4){animation-delay:.22s}
+  .card:nth-child(5){animation-delay:.28s} .card:nth-child(6){animation-delay:.34s}
+  .card:nth-child(7){animation-delay:.4s}
+  .stat:nth-child(1){animation-delay:.05s} .stat:nth-child(2){animation-delay:.1s}
+  .stat:nth-child(3){animation-delay:.15s} .stat:nth-child(4){animation-delay:.2s}
+  .sol-card:nth-child(1){animation-delay:.05s} .sol-card:nth-child(2){animation-delay:.1s}
+  .sol-card:nth-child(3){animation-delay:.15s} .sol-card:nth-child(4){animation-delay:.2s}
+  .pstat:nth-child(1){animation-delay:.04s} .pstat:nth-child(2){animation-delay:.1s}
+  .pstat:nth-child(3){animation-delay:.16s} .pstat:nth-child(4){animation-delay:.22s}
+  .pstat:nth-child(5){animation-delay:.28s}
+
+  /* ── BUBBLES ── */
+  .bubble {
+    position:fixed; border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,rgba(30,144,200,.12),transparent);
+    border:1px solid rgba(30,144,200,.08);
+    pointer-events:none;
+    animation:floatB linear infinite; z-index:0;
+  }
+  @keyframes floatB {
+    0%{transform:translateY(100vh) scale(0);opacity:0;}
+    10%{opacity:1;} 90%{opacity:1;}
+    100%{transform:translateY(-10vh) scale(1);opacity:0;}
+  }
+
+  footer {
+    text-align:center; color:rgba(255,255,255,.15);
+    font-size:.6rem; letter-spacing:.1em;
+    padding:1rem; position:relative; z-index:10;
+    font-family:monospace;
+  }
+  .sources-list {
+    display:flex; flex-direction:column; gap:.4rem; margin-top:.5rem;
+  }
+  .source-link {
+    display:flex; align-items:center; gap:.5rem;
+    padding:.45rem .65rem; border-radius:8px;
+    background:rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.07);
+    font-size:.75rem; color:rgba(255,255,255,.55);
+    text-decoration:none; transition:background .2s, color .2s;
+  }
+  .source-link:hover { background:rgba(255,255,255,.07); color:#fff; }
+  .source-link .src-icon { font-size:.9rem; }
+  .divider {
+    border:none; height:1px;
+    background:rgba(255,255,255,.06);
+    margin:1.5rem 0;
+  }
+
+  /* ── SOURCE LINK PILL ── */
+  .src-link {
+    display:inline-flex; align-items:center; gap:.3rem;
+    font-size:.58rem; letter-spacing:.07em; text-transform:uppercase;
+    padding:3px 9px; border-radius:20px;
+    background:rgba(255,255,255,.05);
+    color:rgba(255,255,255,.4);
+    border:1px solid rgba(255,255,255,.1);
+    text-decoration:none; margin-top:.6rem;
+    transition:background .2s, color .2s, border-color .2s;
+    cursor:pointer;
+  }
+  .src-link:hover { background:rgba(30,144,200,.2); color:var(--blue); border-color:var(--blue); }
+  .src-link.s-noaa:hover { background:rgba(0,201,177,.2); color:var(--teal); border-color:var(--teal); }
+  .src-link.s-oxfam:hover { background:rgba(52,211,153,.2); color:var(--green); border-color:var(--green); }
+  .src-link.s-ird:hover { background:rgba(167,139,250,.2); color:var(--lav); border-color:var(--lav); }
+  .src-links { display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.6rem; }
+
+  /* ── CAUSE / EFFECT TABLE ── */
+  .ce-table {
+    width:100%; border-collapse:collapse;
+    margin-top:.75rem; font-size:.77rem;
+  }
+  .ce-table th {
+    padding:.5rem .7rem; text-align:left;
+    font-size:.62rem; letter-spacing:.1em; text-transform:uppercase;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    font-weight:500;
+  }
+  .ce-table th.th-cause { color:var(--lav); }
+  .ce-table th.th-effet { color:var(--red); }
+  .ce-table td {
+    padding:.5rem .7rem; vertical-align:top;
+    border-bottom:1px solid rgba(255,255,255,.04);
+    line-height:1.5; color:rgba(255,255,255,.65);
+  }
+  .ce-table tr:last-child td { border-bottom:none; }
+  .ce-table tr:hover td { background:rgba(255,255,255,.03); }
+  .ce-table td strong { color:rgba(255,255,255,.88); }
+  .ce-table td em { color:var(--teal); font-style:normal; }
+  .ce-table .td-cause { border-left:2px solid rgba(167,139,250,.3); }
+  .ce-table .td-effet { border-left:2px solid rgba(239,68,68,.3); }
+
+  /* ── ARROW CONNECTOR ── */
+  .arrow-mid {
+    text-align:center; padding:.3rem;
+    font-size:.9rem; color:rgba(255,255,255,.2);
+    vertical-align:middle;
+  }
+
+  /* ── IMPACT METER ── */
+  .impact-bar-wrap { margin-top:.6rem; }
+  .impact-label { font-size:.65rem; color:var(--muted); margin-bottom:.3rem; display:flex; justify-content:space-between; }
+  .impact-bar {
+    height:5px; border-radius:3px;
+    background:rgba(255,255,255,.07); overflow:hidden;
+  }
+  .impact-fill {
+    height:100%; border-radius:3px;
+    animation:growBar 1s ease forwards;
+    animation-delay:.5s;
+    transform-origin:left;
+    width:0%;
+  }
+  @keyframes growBar { to { width:var(--w); } }
+
+  @media(max-width:480px){
+    .nav { gap:.2rem; }
+    .tab { font-size:.62rem; padding:.32rem .6rem; }
+    .ce-table { font-size:.7rem; }
+  }
+</style>
+</head>
+<body>
+
+<script>
+  for(let i=0;i<12;i++){
+    const b=document.createElement('div');
+    b.className='bubble';
+    const s=10+Math.random()*28;
+    b.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*10}s;`;
+    document.body.appendChild(b);
+  }
+</script>
+
+<!-- HEADER -->
+<div class="hero">
+  <h1><em>Acidification</em> des Océans</h1>
+  <p>Carte mentale V4 · Analyse causale structurée · Sources IFREMER · NOAA · Oxfam · IRD</p>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="tab active"  onclick="show('vue')">Vue générale</button>
+  <button class="tab"         onclick="show('chimie')">Chimie</button>
+  <button class="tab"         onclick="show('ecologie')">Écologie</button>
+  <button class="tab"         onclick="show('causes')">Causes profondes</button>
+  <button class="tab"         onclick="show('analyse')">Causes → Effets</button>
+  <button class="tab"         onclick="show('causalite')">Causalité</button>
+  <button class="tab"         onclick="show('donut')">Théorie du Donut</button>
+  <button class="tab"         onclick="show('solutions')">Solutions</button>
+  <button class="tab"         onclick="show('projection')">Projection 2060</button>
+  <button class="tab"         onclick="show('frise')">Frise chronologique</button>
+  <button class="tab"         onclick="show('sources')">Sources</button>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     1 — VUE GÉNÉRALE
+════════════════════════════════════════ -->
+<div id="vue" class="section active">
+<div class="wrap">
+
+  <div class="intro">
+    <p>L'acidification des océans est souvent appelée <strong>« l'autre problème du CO₂ »</strong>. Environ <strong>25 à 30 %</strong> du CO₂ émis par l'humanité est absorbé par les océans — soit environ <strong>26 millions de tonnes par jour</strong>. Ce phénomène, découvert scientifiquement dans les années 2000, modifie profondément la chimie marine. Sans les océans, la concentration de CO₂ atmosphérique serait bien supérieure, mais cette absorption a un prix : la modification irréversible de l'équilibre chimique des eaux.</p>
+    <div class="formula">CO₂ + H₂O → H₂CO₃ (acide carbonique) → HCO₃⁻ + H⁺ · Les ions H⁺ libérés font baisser le pH · Les carbonates libres CO₃²⁻ diminuent</div>
+    <div class="src-links" style="margin-top:.8rem">
+      <a class="src-link" href="https://archimer.ifremer.fr/doc/00142/25352/23434.pdf" target="_blank">IFREMER 2013</a>
+      <a class="src-link s-noaa" href="https://oceanacidification.noaa.gov/" target="_blank">NOAA OAP</a>
+      <a class="src-link s-ird" href="https://horizon.documentation.ird.fr/exl-doc/pleins_textes/2023-12/010071611.pdf" target="_blank">IRD 2023</a>
+    </div>
+  </div>
+
+  <!-- stats clés -->
+  <div class="stat-row">
+    <div class="stat"><div class="stat-val">8,2 → 8,1</div><div class="stat-lbl">pH depuis l'ère préindustrielle (−0,1 unité)</div></div>
+    <div class="stat"><div class="stat-val">+30 %</div><div class="stat-lbl">Acidité en 250 ans — 100× plus vite que jamais</div></div>
+    <div class="stat"><div class="stat-val">26 Mt</div><div class="stat-lbl">CO₂ absorbé chaque jour par les océans</div></div>
+    <div class="stat"><div class="stat-val">7,95</div><div class="stat-lbl">pH prévu en 2100 si aucune action (GIEC)</div></div>
+    <div class="stat"><div class="stat-val">20–50 %</div><div class="stat-lbl">Baisse de calcification attendue en 2100</div></div>
+  </div>
+
+  <div class="center-node">
+    Acidification<br>des Océans
+    <small style="font-size:.56rem;opacity:.45;font-family:'DM Sans',sans-serif;font-weight:300;margin-top:4px">pH ↓ depuis 1850</small>
+  </div>
+
+  <div class="grid">
+    <!-- Cause -->
+    <div class="card c-blue">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">Cause principale<small>Émissions CO₂</small></div></div>
+      <span class="badge b-blue">→ Gaz carbonique</span>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-blue"></div>Énergies fossiles (pétrole, gaz, charbon)</div>
+        <div class="leaf"><div class="dot d-blue"></div>Transport maritime mondial</div>
+        <div class="leaf"><div class="dot d-blue"></div>Production industrielle intensive</div>
+      </div>
+      <div class="explain">Depuis l'ère industrielle, <strong>1/3 du CO₂ émis</strong> est capté par l'océan — soit 12 milliards de tonnes par an. Ce phénomène est distinct du réchauffement climatique mais partage la même cause.</div>
+      <span class="src">IFREMER 2013</span>
+    </div>
+
+    <!-- Effet chimique -->
+    <div class="card c-teal">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">Effet chimique<small>Réaction océanique</small></div></div>
+      <span class="badge b-teal">→ Baisse du pH</span>
+      <div class="ph-wrap">
+        <div class="ph-bar"><div class="ph-pin">▼ actuel 8,1</div></div>
+        <div class="ph-labels"><span>Acide ← 0</span><span>Neutre 7</span><span>14 → Basique</span></div>
+      </div>
+      <div class="explain">Le pH de l'eau de mer est resté stable à <strong>~8,2 depuis 20 millions d'années</strong>. Il est légèrement basique — l'océan ne deviendra jamais acide, mais <strong>il s'acidifie</strong>, ce qui suffit à menacer les espèces calcifiantes.</div>
+      <span class="src">IFREMER 2013</span>
+    </div>
+
+    <!-- Écologie -->
+    <div class="card c-green">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">Impact écologique<small>Biodiversité marine</small></div></div>
+      <span class="badge b-green">→ Espèces menacées</span>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-green"></div>Coraux — calcification réduite de 1/3 d'ici 2050</div>
+        <div class="leaf"><div class="dot d-green"></div>Mollusques — coquilles fragilisées (aragonite)</div>
+        <div class="leaf"><div class="dot d-green"></div>Ptéropodes — risque de disparition en eaux polaires</div>
+        <div class="leaf"><div class="dot d-green"></div>Chaînes alimentaires marines perturbées</div>
+      </div>
+    </div>
+
+    <!-- Économique -->
+    <div class="card c-amber">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">Impact économique<small>Secteurs touchés</small></div></div>
+      <span class="badge b-amber">→ Pertes de revenus</span>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-amber"></div>Pêche — stocks réduits, espèces disparaissent</div>
+        <div class="leaf"><div class="dot d-amber"></div>Aquaculture huîtres — déjà touchée (côte NW USA)</div>
+        <div class="leaf"><div class="dot d-amber"></div>Tourisme — récifs dégradés (160 Mds$/an de services)</div>
+      </div>
+      <div class="explain">Les ressources vivantes des océans sont évaluées à <strong>160 milliards de dollars par an</strong>. Plus de <strong>100 millions de personnes</strong> en vivent directement selon l'IFREMER.</div>
+      <span class="src">IFREMER · NOAA</span>
+      <div class="src-links">
+        <a class="src-link" href="https://archimer.ifremer.fr/doc/00142/25352/23434.pdf" target="_blank">IFREMER 2013</a>
+        <a class="src-link s-noaa" href="https://oceanacidification.noaa.gov/" target="_blank">NOAA OAP</a>
+      </div>
+    </div>
+
+    <!-- Social -->
+    <div class="card c-pink">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">Impact social<small>Populations côtières</small></div></div>
+      <span class="badge b-pink">→ Vulnérabilités humaines</span>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-pink"></div>Insécurité alimentaire (3 Mds dépendants de la mer)</div>
+        <div class="leaf"><div class="dot d-pink"></div>Pauvreté côtière et migrations climatiques</div>
+        <div class="leaf"><div class="dot d-pink"></div>Conflits géopolitiques pour ressources marines</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     2 — CHIMIE DÉTAILLÉE
+════════════════════════════════════════ -->
+<div id="chimie" class="section">
+<div class="wrap">
+  <div class="stitle">La chimie de l'acidification</div>
+
+  <div class="intro">
+    <p>Quand le CO₂ se dissout dans l'eau de mer, une <strong>réaction chimique en chaîne</strong> se produit en deux étapes. D'abord la formation d'acide carbonique, puis sa dissociation qui libère des protons H⁺ — ce sont eux qui acidifient l'eau — et produit des bicarbonates. Simultanément, ces protons « capturent » les ions carbonate libres CO₃²⁻ présents dans l'eau. Résultat : <strong>double peine</strong> pour les organismes marins.</p>
+    <div class="formula">Étape 1 : CO₂ + H₂O → H₂CO₃ (acide carbonique)<br>
+    Étape 2 : H₂CO₃ → H⁺ + HCO₃⁻ (bicarbonates)<br>
+    Étape 3 : H⁺ + CO₃²⁻ → HCO₃⁻ · Les carbonates libres disparaissent !</div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card c-teal">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">Vitesse du phénomène<small>Inédite dans l'histoire</small></div></div>
+      <span class="badge b-teal">→ Accélération exponentielle</span>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-teal"></div>pH stable à 8,2 depuis <strong>20 millions d'années</strong></div>
+        <div class="leaf"><div class="dot d-teal"></div>−0,1 unité pH en 250 ans = +30 % d'acidité</div>
+        <div class="leaf"><div class="dot d-teal"></div>100× plus rapide que tout épisode naturel connu</div>
+        <div class="leaf"><div class="dot d-teal"></div>pH 7,95 prévu en 2100 sans action = +170 % d'acidité</div>
+        <div class="leaf"><div class="dot d-teal"></div>Accord de Paris limiterait à +40 % d'acidité</div>
+      </div>
+      <div class="explain">Lors de la <strong>5ᵉ grande extinction</strong> (−65 Mа), le pH des océans avait baissé et provoqué la disparition de nombreux groupes marins. Mais ce changement s'était produit sur des millions d'années. Aujourd'hui, il se produit en quelques décennies.</div>
+      <div class="src-links">
+        <a class="src-link" href="https://archimer.ifremer.fr/doc/00142/25352/23434.pdf" target="_blank">IFREMER 2013</a>
+      </div>
+    </div>
+
+    <div class="card c-blue">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">Variations géographiques<small>Inégales selon les zones</small></div></div>
+      <span class="badge b-blue">→ Pôles en première ligne</span>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-blue"></div>Eaux froides = plus grande solubilité du CO₂</div>
+        <div class="leaf"><div class="dot d-blue"></div>Arctique et Antarctique : acidification plus rapide</div>
+        <div class="leaf"><div class="dot d-blue"></div>Eaux de surface : phénomène plus intense</div>
+        <div class="leaf"><div class="dot d-blue"></div>Zones côtières aggravées par l'eutrophisation</div>
+      </div>
+      <div class="explain">Plus la température est basse, plus la combinaison CO₂/eau est intense. Les <strong>mers froides des hautes latitudes</strong> seront donc les premières et les plus sévèrement touchées selon les projections GIEC.</div>
+      <div class="src-links">
+        <a class="src-link" href="https://archimer.ifremer.fr/doc/00142/25352/23434.pdf" target="_blank">IFREMER 2013</a>
+        <a class="src-link s-noaa" href="https://oceanacidification.noaa.gov/" target="_blank">NOAA OAP</a>
+      </div>
+    </div>
+
+    <div class="card c-lav">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">Facteurs aggravants<small>Eutrophisation côtière</small></div></div>
+      <span class="badge b-lav">→ Pollution + acidification</span>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-lav"></div>Nitrates et phosphates agricoles dans les eaux côtières</div>
+        <div class="leaf"><div class="dot d-lav"></div>Blooms algaux → décomposition bactérienne → CO₂ local</div>
+        <div class="leaf"><div class="dot d-lav"></div>Production de SH₂, CH₄, NH₃ et CO₂ supplémentaire</div>
+        <div class="leaf"><div class="dot d-lav"></div>Phénomène localisé mais réel en zones productives</div>
+      </div>
+      <div class="explain">L'eutrophisation côtière ajoute une <strong>acidification locale</strong> aux zones de forte productivité, en sus de l'acidification globale. Les politiques de réduction des polluants côtiers (Directive Cadre sur l'Eau) peuvent agir sur ce levier.</div>
+      <div class="src-links">
+        <a class="src-link" href="https://archimer.ifremer.fr/doc/00142/25352/23434.pdf" target="_blank">IFREMER 2013</a>
+      </div>
+    </div>
+
+    <div class="card c-dark">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">Questions ouvertes<small>Limites de la recherche</small></div></div>
+      <span class="badge b-lav">→ Incertitudes scientifiques</span>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-lav"></div>Quelle est la capacité maximale d'absorption de l'océan ?</div>
+        <div class="leaf"><div class="dot d-lav"></div>Que se passe-t-il si l'océan cesse d'absorber le CO₂ ?</div>
+        <div class="leaf"><div class="dot d-lav"></div>Quels degrés d'adaptabilité pour les espèces ?</div>
+        <div class="leaf"><div class="dot d-lav"></div>62 % des publications datent d'après 2004 — domaine très récent</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     3 — ÉCOLOGIE
+════════════════════════════════════════ -->
+<div id="ecologie" class="section">
+<div class="wrap">
+  <div class="stitle">Impacts écologiques détaillés</div>
+
+  <div class="grid">
+    <div class="card c-green">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">Coraux<small>Récifs en danger critique</small></div></div>
+      <span class="badge b-green">→ Calcification compromise</span>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-green"></div>Calcification réduite d'1/3 d'ici le milieu du XXIe siècle</div>
+        <div class="leaf"><div class="dot d-green"></div>Superficie totale des récifs bloquée sans croissance</div>
+        <div class="leaf"><div class="dot d-green"></div>Au-delà de 500 ppm CO₂ : impacts irréversibles</div>
+        <div class="leaf"><div class="dot d-green"></div>Photosynthèse des zooxanthelles diminuée</div>
+      </div>
+      <div class="explain">Dépasser <strong>500 ppm de CO₂</strong> dans l'atmosphère — seuil que l'humanité semble vouloir ne pas franchir — entraînerait des concentrations dans l'eau de mer telles que les impacts sur les récifs deviendraient <strong>irréversibles</strong>.</div>
+      <div class="src-links">
+        <a class="src-link" href="https://archimer.ifremer.fr/doc/00142/25352/23434.pdf" target="_blank">IFREMER 2013</a>
+        <a class="src-link s-noaa" href="https://oceanacidification.noaa.gov/" target="_blank">NOAA OAP</a>
+      </div>
+    </div>
+
+    <div class="card c-green">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">Mollusques & Coquillages<small>Coquilles sous attaque</small></div></div>
+      <span class="badge b-green">→ Aragonite dissoute</span>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-green"></div>Huîtres, moules, coquilles Saint-Jacques menacées</div>
+        <div class="leaf"><div class="dot d-green"></div>Croissance ralentie déjà observée (côte NW des USA)</div>
+        <div class="leaf"><div class="dot d-green"></div>Élevages d'huîtres déjà perturbés selon la NOAA</div>
+        <div class="leaf"><div class="dot d-green"></div>~3 000 emplois menacés rien que sur la côte nord-ouest américaine</div>
+      </div>
+      <div class="explain">L'aragonite, forme de carbonate de calcium constituant les coquilles, est particulièrement sensible à l'acidification. Quand le pH descend sous un certain seuil, l'eau de mer devient <strong>corrosive pour le calcaire</strong>.</div>
+      <div class="src-links">
+        <a class="src-link" href="https://archimer.ifremer.fr/doc/00142/25352/23434.pdf" target="_blank">IFREMER 2013</a>
+        <a class="src-link s-noaa" href="https://oceanacidification.noaa.gov/" target="_blank">NOAA OAP</a>
+      </div>
+    </div>
+
+    <div class="card c-teal">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">Plancton & Ptéropodes<small>Base des chaînes alimentaires</small></div></div>
+      <span class="badge b-teal">→ Effondrement en cascade</span>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-teal"></div>Ptéropodes : escargots planctoniques, base de l'alimentation</div>
+        <div class="leaf"><div class="dot d-teal"></div>Mangés par baleines, saumons du Pacifique Nord</div>
+        <div class="leaf"><div class="dot d-teal"></div>Coccolithophores : squelette calcaire, production primaire</div>
+        <div class="leaf"><div class="dot d-teal"></div>Foraminifères et algues calcaires menacés</div>
+      </div>
+      <div class="explain">Les ptéropodes, présents en très grande quantité dans les eaux polaires, sont à la base de l'alimentation de nombreuses espèces commerciales. Leur disparition programme <strong>perturberait la pêche au saumon</strong> dans le Pacifique Nord et l'Arctique.</div>
+      <div class="src-links">
+        <a class="src-link" href="https://archimer.ifremer.fr/doc/00142/25352/23434.pdf" target="_blank">IFREMER 2013</a>
+      </div>
+    </div>
+
+    <div class="card c-amber">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">Gagnants & Perdants<small>Restructuration des écosystèmes</small></div></div>
+      <span class="badge b-amber">→ Déséquilibres entre espèces</span>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-amber"></div>Algues & plantes : photosynthèse stimulée par CO₂</div>
+        <div class="leaf"><div class="dot d-amber"></div>Cyanobactéries : fixation d'azote favorisée</div>
+        <div class="leaf"><div class="dot d-amber"></div>Méduses : espèces opportunistes en prolifération</div>
+        <div class="leaf"><div class="dot d-amber"></div>Nouvelles communautés : services écosystémiques incertains</div>
+      </div>
+      <div class="explain">L'acidification va créer des <strong>gagnants et des perdants</strong>. Mais les nouvelles communautés qui se formeront pourront-elles rendre les mêmes services à l'humanité que les écosystèmes actuels ? Rien n'est moins sûr, comme en témoigne la prolifération actuelle des méduses.</div>
+      <div class="src-links">
+        <a class="src-link" href="https://archimer.ifremer.fr/doc/00142/25352/23434.pdf" target="_blank">IFREMER · G. Bœuf (MNHN)</a>
+      </div>
+    </div>
+
+    <div class="card c-lav">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">Coraux d'eaux froides<small>Découverts récemment</small></div></div>
+      <span class="badge b-lav">→ Écosystèmes profonds</span>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-lav"></div>Découverts très récemment, physiologie peu connue</div>
+        <div class="leaf"><div class="dot d-lav"></div>Constituant une gigantesque trame de vie des fonds</div>
+        <div class="leaf"><div class="dot d-lav"></div>Remontée de la lysocline (profondeur de saturation)</div>
+        <div class="leaf"><div class="dot d-lav"></div>Espèces calcaires profondes en danger</div>
+      </div>
+    </div>
+
+    <div class="card c-red">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">Contexte géologique<small>Précédents historiques</small></div></div>
+      <span class="badge b-red">→ Extinctions de masse</span>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-red"></div>Toutes les extinctions massives : liées à des épisodes d'acidification</div>
+        <div class="leaf"><div class="dot d-red"></div>Émissions volcaniques ou méthane = contextes passés</div>
+        <div class="leaf"><div class="dot d-red"></div>Réchauffement + acidification + baisse d'oxygène = même cocktail</div>
+        <div class="leaf"><div class="dot d-red"></div>Résilience possible… sur des millions d'années</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     4 — CAUSES PROFONDES
+════════════════════════════════════════ -->
+<div id="causes" class="section">
+<div class="wrap">
+  <div class="stitle">Causes profondes — 3 niveaux d'analyse</div>
+
+  <div class="grid">
+
+    <!-- I. Modèle économique -->
+    <div class="card c-lav">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">I. Modèle Économique<small>Racine structurelle</small></div></div>
+      <span class="badge b-lav">→ Extractivisme & externalisation</span>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-lav"></div><strong>Extractivisme fossile :</strong> corrélation systémique entre croissance du PIB et émissions de CO₂</div>
+        <div class="leaf"><div class="dot d-lav"></div><strong>Externalisation des coûts :</strong> modèle "extraire-fabriquer-jeter" ignorant la dégradation des services écosystémiques</div>
+        <div class="leaf"><div class="dot d-lav"></div><strong>Rupture du plafond écologique :</strong> dépassement des limites planétaires, perte de la capacité tampon de l'océan</div>
+        <div class="leaf"><div class="dot d-lav"></div>Les entreprises ne paient jamais pour les dégâts environnementaux réels causés</div>
+      </div>
+      <div class="explain">La croissance économique est <strong>linéaire et dégénérative</strong> : ressources captées → transformées → rejetées. Résultat : <strong>saturation chimique</strong> — 22 millions de tonnes de CO₂ absorbées par jour, +30 % d'acidité depuis 1800.</div>
+      <div class="src-links">
+        <a class="src-link s-oxfam" href="https://www.oxfamfrance.org/actualite/la-theorie-du-donut-une-nouvelle-economie-est-possible/" target="_blank">Oxfam · Théorie du Donut</a>
+        <a class="src-link" href="https://archimer.ifremer.fr/doc/00142/25352/23434.pdf" target="_blank">IFREMER 2013</a>
+      </div>
+    </div>
+
+    <!-- II. Surconsommation -->
+    <div class="card c-orange">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">II. Surconsommation<small>Flux mondiaux intensifs</small></div></div>
+      <span class="badge b-orange">→ Demande & transport maritime</span>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-orange"></div><strong>Commerce maritime :</strong> flux massifs de marchandises nécessitant une propulsion thermique intensive</div>
+        <div class="leaf"><div class="dot d-orange"></div><strong>Acidification localisée :</strong> baisse du pH plus marquée le long des routes commerciales et zones portuaires</div>
+        <div class="leaf"><div class="dot d-orange"></div><strong>Intensification industrielle :</strong> demande mondiale accrue en biens de consommation et protéines marines</div>
+        <div class="leaf"><div class="dot d-orange"></div><strong>Effondrement trophique :</strong> diminution de la saturation en aragonite → survie des ptéropodes compromise</div>
+      </div>
+      <div class="explain">Le transport maritime mondial est un facteur aggravant souvent sous-estimé. En plus des émissions globales, il génère une <strong>acidification localisée</strong> dans les zones portuaires et le long des grandes routes commerciales.</div>
+      <div class="src-links">
+        <a class="src-link" href="https://archimer.ifremer.fr/doc/00142/25352/23434.pdf" target="_blank">IFREMER 2013</a>
+        <a class="src-link s-noaa" href="https://oceanacidification.noaa.gov/" target="_blank">NOAA OAP</a>
+      </div>
+    </div>
+
+    <!-- III. Comportements individuels -->
+    <div class="card c-pink">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">III. Comportements Individuels<small>Empreinte & perception</small></div></div>
+      <span class="badge b-pink">→ Invisibilité + inertie sociale</span>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-pink"></div><strong>Empreinte carbone domestique :</strong> chauffage, mobilité thermique, alimentation — 11 kg CO₂/jour/personne</div>
+        <div class="leaf"><div class="dot d-pink"></div><strong>Acidose métabolique :</strong> accumulation de H⁺ affectant la physiologie des poissons et invertébrés</div>
+        <div class="leaf"><div class="dot d-pink"></div><strong>Déficit de perception :</strong> l'acidification est une "menace invisible", contrairement à la pollution plastique</div>
+        <div class="leaf"><div class="dot d-pink"></div><strong>Inertie sociale :</strong> maintien dans la zone d'insuffisance sociale faute de pression pour une économie redistributive</div>
+      </div>
+      <div class="explain">L'acidification est un phénomène imperceptible à l'œil nu, contrairement aux plastiques ou aux marées noires. Ce <strong>déficit de perception</strong> est l'un des principaux freins au changement comportemental et politique.</div>
+      <div class="src-links">
+        <a class="src-link" href="https://archimer.ifremer.fr/doc/00142/25352/23434.pdf" target="_blank">IFREMER 2013</a>
+        <a class="src-link s-ird" href="https://horizon.documentation.ird.fr/exl-doc/pleins_textes/2023-12/010071611.pdf" target="_blank">IRD 2023</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Impact bars -->
+  <div class="stitle" style="border-left-color:var(--amber); margin-top:2.5rem">Niveau d'impact relatif des causes</div>
+  <div class="card c-dark" style="margin-top:0">
+    <div class="impact-bar-wrap">
+      <div class="impact-label"><span> Modèle économique (corrélation PIB / CO₂)</span><span style="color:var(--lav)">85 %</span></div>
+      <div class="impact-bar"><div class="impact-fill" style="--w:85%;background:linear-gradient(90deg,var(--lav),#c4b5fd)"></div></div>
+    </div>
+    <div class="impact-bar-wrap" style="margin-top:.7rem">
+      <div class="impact-label"><span> Surconsommation & commerce maritime</span><span style="color:var(--orange)">65 %</span></div>
+      <div class="impact-bar"><div class="impact-fill" style="--w:65%;background:linear-gradient(90deg,var(--orange),#fdba74)"></div></div>
+    </div>
+    <div class="impact-bar-wrap" style="margin-top:.7rem">
+      <div class="impact-label"><span> Comportements individuels</span><span style="color:var(--pink)">40 %</span></div>
+      <div class="impact-bar"><div class="impact-fill" style="--w:40%;background:linear-gradient(90deg,var(--pink),#f9a8d4)"></div></div>
+    </div>
+    <div class="explain" style="margin-top:.8rem">Ces niveaux d'impact sont relatifs et indicatifs. Le modèle économique reste le <strong>levier structurel dominant</strong>, mais les comportements individuels amplifient et valident le système en place.</div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     4b — ANALYSE CAUSES → EFFETS
+════════════════════════════════════════ -->
+<div id="analyse" class="section">
+<div class="wrap">
+  <div class="stitle">Analyse structurée — Causes & Effets</div>
+
+  <div class="intro">
+    <p>Cette section met en regard <strong>chaque cause racine</strong> avec son <strong>effet direct</strong> sur l'océan ou la société. Lecture à double entrée : comprendre les mécanismes de transmission entre le système économique et les impacts environnementaux et humains.</p>
+  </div>
+
+  <!-- BLOC I — Modèle économique -->
+  <div class="stitle" style="border-left-color:var(--lav); font-size:.95rem">I. Modèle Économique</div>
+  <div class="card c-dark" style="padding:0; overflow:hidden; margin-bottom:1.5rem">
+    <table class="ce-table">
+      <thead>
+        <tr>
+          <th class="th-cause" style="width:48%">CAUSE (Racine du problème)</th>
+          <th class="arrow-mid" style="width:4%">→</th>
+          <th class="th-effet" style="width:48%">EFFET (Impact observé)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="td-cause"><strong>Extractivisme fossile</strong> — corrélation systémique entre la croissance du PIB et les émissions de CO₂</td>
+          <td class="arrow-mid">⟶</td>
+          <td class="td-effet"><em>Saturation chimique</em> — absorption de 22 millions de tonnes de CO₂/jour, hausse de 30 % de l'acidité depuis l'ère préindustrielle</td>
+        </tr>
+        <tr>
+          <td class="td-cause"><strong>Externalisation des coûts</strong> — modèle linéaire "extraire-fabriquer-jeter" ne valorisant pas les services écosystémiques</td>
+          <td class="arrow-mid">⟶</td>
+          <td class="td-effet"><em>Rupture du plafond écologique</em> — dépassement des limites planétaires, perte de la capacité tampon de l'océan</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="src-links" style="padding:.6rem 1rem .8rem">
+      <a class="src-link s-oxfam" href="https://www.oxfamfrance.org/actualite/la-theorie-du-donut-une-nouvelle-economie-est-possible/" target="_blank">Oxfam · Théorie du Donut</a>
+      <a class="src-link" href="https://archimer.ifremer.fr/doc/00142/25352/23434.pdf" target="_blank">IFREMER 2013</a>
+    </div>
+  </div>
+
+  <!-- BLOC II — Surconsommation -->
+  <div class="stitle" style="border-left-color:var(--orange); font-size:.95rem">II. Surconsommation</div>
+  <div class="card c-dark" style="padding:0; overflow:hidden; margin-bottom:1.5rem">
+    <table class="ce-table">
+      <thead>
+        <tr>
+          <th class="th-cause" style="width:48%">CAUSE (Racine du problème)</th>
+          <th class="arrow-mid" style="width:4%">→</th>
+          <th class="th-effet" style="width:48%">EFFET (Impact observé)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="td-cause"><strong>Explosion du commerce maritime</strong> — flux massifs de marchandises nécessitant une propulsion thermique intensive</td>
+          <td class="arrow-mid">⟶</td>
+          <td class="td-effet"><em>Acidification localisée</em> — baisse du pH particulièrement marquée le long des routes commerciales et des zones portuaires</td>
+        </tr>
+        <tr>
+          <td class="td-cause"><strong>Intensification industrielle</strong> — demande mondiale accrue en biens de consommation et en protéines marines</td>
+          <td class="arrow-mid">⟶</td>
+          <td class="td-effet"><em>Effondrement trophique</em> — diminution de la saturation en aragonite entravant la survie des ptéropodes et des larves de mollusques</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="src-links" style="padding:.6rem 1rem .8rem">
+      <a class="src-link" href="https://archimer.ifremer.fr/doc/00142/25352/23434.pdf" target="_blank">IFREMER 2013</a>
+      <a class="src-link s-noaa" href="https://oceanacidification.noaa.gov/" target="_blank">NOAA OAP</a>
+    </div>
+  </div>
+
+  <!-- BLOC III — Comportements individuels -->
+  <div class="stitle" style="border-left-color:var(--pink); font-size:.95rem">III. Comportements Individuels</div>
+  <div class="card c-dark" style="padding:0; overflow:hidden; margin-bottom:1.5rem">
+    <table class="ce-table">
+      <thead>
+        <tr>
+          <th class="th-cause" style="width:48%">CAUSE (Racine du problème)</th>
+          <th class="arrow-mid" style="width:4%">→</th>
+          <th class="th-effet" style="width:48%">EFFET (Impact observé)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="td-cause"><strong>Empreinte carbone domestique</strong> — chauffage, mobilité thermique et alimentation (11 kg CO₂/jour/personne, dont 4 kg absorbés par l'océan)</td>
+          <td class="arrow-mid">⟶</td>
+          <td class="td-effet"><em>Acidose métabolique</em> — contribution cumulative à l'augmentation des ions H⁺ affectant la physiologie des poissons et invertébrés</td>
+        </tr>
+        <tr>
+          <td class="td-cause"><strong>Déficit de perception</strong> — l'acidification est une "menace invisible", contrairement à la pollution plastique visible</td>
+          <td class="arrow-mid">⟶</td>
+          <td class="td-effet"><em>Inertie sociale</em> — maintien des populations dans la zone d'insuffisance sociale faute de pression collective pour une économie redistributive</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="src-links" style="padding:.6rem 1rem .8rem">
+      <a class="src-link" href="https://archimer.ifremer.fr/doc/00142/25352/23434.pdf" target="_blank">IFREMER · J. Orr, Nature 2005</a>
+      <a class="src-link s-ird" href="https://horizon.documentation.ird.fr/exl-doc/pleins_textes/2023-12/010071611.pdf" target="_blank">IRD 2023</a>
+    </div>
+  </div>
+
+  <!-- Synthèse -->
+  <div class="stitle" style="border-left-color:var(--teal); font-size:.95rem">Synthèse — La boucle causes ↔ effets</div>
+  <div class="causal">
+    <div class="ccard" style="animation-delay:.05s">
+      <div class="cnum" style="background:rgba(167,139,250,.2);color:var(--lav)">A</div>
+      <div>
+        <div class="ctitle">Du global au local — la chaîne de transmission</div>
+        <div class="ctext">Le modèle économique génère des émissions → les émissions acidifient l'océan → l'acidification détruit les chaînes trophiques → la destruction des chaînes trophiques <em>appauvrit les populations côtières</em> → l'appauvrissement renforce la dépendance aux ressources marines → ce qui aggrave la pression sur des écosystèmes déjà fragilisés.</div>
+      </div>
+    </div>
+    <div class="ccard" style="animation-delay:.15s">
+      <div class="cnum" style="background:rgba(0,201,177,.2);color:var(--teal)">B</div>
+      <div>
+        <div class="ctitle">L'invisibilité comme amplificateur systémique</div>
+        <div class="ctext">Contrairement à la pollution plastique ou aux marées noires, l'acidification est <em>imperceptible à l'œil nu</em>. Elle ne génère pas de mobilisation émotionnelle immédiate. Ce déficit de perception maintient l'inertie sociale, freine les politiques publiques ambitieuses et perpétue le modèle extractif. C'est un <em>mécanisme d'amplification silencieux</em>.</div>
+      </div>
+    </div>
+    <div class="ccard" style="animation-delay:.25s">
+      <div class="cnum" style="background:rgba(239,68,68,.2);color:var(--red)">C</div>
+      <div>
+        <div class="ctitle">Point de bascule — quand les effets deviennent irréversibles</div>
+        <div class="ctext">Au-delà de <em>500 ppm de CO₂</em> dans l'atmosphère, les impacts sur les récifs coralliens et la saturation en aragonite deviennent <em>irréversibles</em>. Nous sommes actuellement à 422 ppm (2024). La fenêtre d'action se referme. Sans réduction drastique des émissions, les effets s'autoalimentent via la <em>boucle de rétroaction climatique</em> (océan moins absorbant → plus de CO₂ → plus d'acidification).</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     5 — CAUSALITÉ
+════════════════════════════════════════ -->
+<div id="causalite" class="section">
+<div class="wrap">
+  <div class="stitle">Liens de causalité</div>
+  <div class="causal">
+    <div class="ccard">
+      <div class="cnum cnum-1">1</div>
+      <div>
+        <div class="ctitle">Dépassement du Plafond Écologique</div>
+        <div class="ctext">Notre modèle économique actuel privilégie <em>l'extraction carbonée</em> au détriment de la limite planétaire « Acidification des océans ». Chaque tonne de CO₂ émise nous rapproche d'un seuil d'irréversibilité. L'acidification des océans fait partie des <em>9 limites planétaires</em> identifiées par les sciences naturelles — dont plusieurs sont déjà dépassées.</div>
+      </div>
+    </div>
+    <div class="ccard">
+      <div class="cnum cnum-2">2</div>
+      <div>
+        <div class="ctitle">L'Inertie Chimique Irréversible</div>
+        <div class="ctext">L'absorption quotidienne de <em>26 millions de tonnes de CO₂</em> par l'océan crée un effet de retard majeur. L'augmentation se produit à une vitesse <em>100 fois plus rapide</em> que tout ce qui s'est passé naturellement depuis 300 millions d'années. Même un arrêt total des émissions ne stopperait pas l'acidification avant <em>plusieurs siècles</em> — il faudra des centaines d'années pour retrouver la chimie du XIXᵉ siècle.</div>
+      </div>
+    </div>
+    <div class="ccard">
+      <div class="cnum cnum-3">3</div>
+      <div>
+        <div class="ctitle">Vulnérabilité Sociale en Cascade</div>
+        <div class="ctext">Le passage de la « sécurité » à l'« insuffisance » se manifeste par l'incapacité progressive des océans à fournir la nourriture et les revenus nécessaires à <em>3 milliards d'individus</em>. La NOAA confirme que les impacts sur l'aquaculture et la pêche sont déjà documentés. Les crises alimentaires, économiques et géopolitiques s'enclenchent en cascade.</div>
+      </div>
+    </div>
+    <div class="ccard" style="animation-delay:.35s">
+      <div class="cnum" style="background:rgba(245,166,35,.2);color:var(--amber)">4</div>
+      <div>
+        <div class="ctitle">La Boucle de Rétroaction Climatique</div>
+        <div class="ctext">Un océan plus acide est un <em>océan moins efficace</em> pour absorber le CO₂. Si la pompe carbone marine est perturbée par l'effondrement des organismes calcifiants (plancton, coraux), l'océan absorbera moins de CO₂. Résultat : davantage de CO₂ dans l'atmosphère, <em>accélération du réchauffement climatique</em>, et accélération de l'acidification elle-même. Une spirale auto-entretenue.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     6 — THÉORIE DU DONUT
+════════════════════════════════════════ -->
+<div id="donut" class="section">
+<div class="wrap">
+  <div class="stitle">La Théorie du Donut — Kate Raworth / Oxfam</div>
+
+  <div class="intro">
+    <p>L'économiste Kate Raworth a développé la <strong>Théorie du Donut</strong> pour réconcilier justice sociale et limites planétaires. L'acidification des océans y figure comme l'une des <strong>9 limites extérieures à ne pas dépasser</strong>. Ce cadre offre une boussole pour repenser l'économie : ni trop peu (plancher social) ni trop (plafond environnemental).</p>
+  </div>
+
+  <div class="donut-wrap">
+    <!-- Donut SVG -->
+    <div class="donut-diagram">
+      <svg class="donut-svg" viewBox="0 0 220 220">
+        <!-- outer ring (écologique) -->
+        <circle cx="110" cy="110" r="100" fill="rgba(239,68,68,0.15)" stroke="rgba(239,68,68,0.4)" stroke-width="1.5"/>
+        <!-- safe zone (vert) -->
+        <circle cx="110" cy="110" r="80" fill="rgba(52,211,153,0.12)" stroke="rgba(52,211,153,0.4)" stroke-width="1.5"/>
+        <!-- inner hole (social insufficiency) -->
+        <circle cx="110" cy="110" r="55" fill="rgba(167,139,250,0.12)" stroke="rgba(167,139,250,0.35)" stroke-width="1.5"/>
+        <!-- center -->
+        <circle cx="110" cy="110" r="30" fill="rgba(2,12,27,0.9)"/>
+        <!-- labels -->
+        <text x="110" y="106" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="7" font-family="'Playfair Display',serif">Espace</text>
+        <text x="110" y="116" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="7" font-family="'Playfair Display',serif">sûr & juste</text>
+        <!-- Outer label -->
+        <text x="110" y="14" text-anchor="middle" fill="rgba(239,68,68,0.8)" font-size="7.5">Plafond</text>
+        <text x="110" y="23" text-anchor="middle" fill="rgba(239,68,68,0.8)" font-size="7.5">environnemental</text>
+        <!-- Inner label -->
+        <text x="110" y="183" text-anchor="middle" fill="rgba(167,139,250,0.8)" font-size="7">Plancher social</text>
+        <!-- Acidification marker -->
+        <circle cx="153" cy="42" r="6" fill="rgba(239,68,68,0.6)" stroke="rgba(239,68,68,0.9)" stroke-width="1"/>
+        <text x="165" y="44" fill="rgba(255,255,255,0.6)" font-size="6">Acidification</text>
+        <text x="165" y="52" fill="rgba(255,255,255,0.4)" font-size="5.5">dépassée</text>
+      </svg>
+      <div class="donut-legend">
+        <div class="leg-item"><div class="leg-dot" style="background:rgba(239,68,68,0.7)"></div>Plafond environnemental (9 limites dont acidification)</div>
+        <div class="leg-item"><div class="leg-dot" style="background:rgba(52,211,153,0.7)"></div>Espace sûr et juste pour l'humanité</div>
+        <div class="leg-item"><div class="leg-dot" style="background:rgba(167,139,250,0.7)"></div>Plancher social (12 besoins fondamentaux)</div>
+      </div>
+    </div>
+
+    <!-- Explanations -->
+    <div>
+      <div class="card c-red" style="margin-bottom:1rem">
+        <div class="card-hd"><div class="card-ic"></div>
+        <div class="card-title">Plafond environnemental<small>Limites planétaires</small></div></div>
+        <span class="badge b-red">→ Déjà dépassé pour l'acidification</span>
+        <div class="leaves">
+          <div class="leaf"><div class="dot d-red"></div>9 limites planétaires définies par les sciences naturelles</div>
+          <div class="leaf"><div class="dot d-red"></div>Acidification des océans : déjà en zone rouge</div>
+          <div class="leaf"><div class="dot d-red"></div>Changements climatiques, perte biodiversité également dépassés</div>
+        </div>
+        <div class="explain">Notre modèle économique actuel <strong>externalise le coût environnemental</strong> des émissions. Les entreprises ne paient pas pour les dégâts causés à l'océan. C'est le cœur du problème structurel identifié par Kate Raworth.</div>
+      </div>
+
+      <div class="card c-green">
+        <div class="card-hd"><div class="card-ic"></div>
+        <div class="card-title">Vers une économie régénérative<small>Alternative possible</small></div></div>
+        <span class="badge b-green">→ Changer de modèle</span>
+        <div class="leaves">
+          <div class="leaf"><div class="dot d-green"></div>Passer du linéaire au <strong>circulaire</strong> : zéro déchet, réemploi</div>
+          <div class="leaf"><div class="dot d-green"></div>Énergies renouvelables au lieu des fossiles</div>
+          <div class="leaf"><div class="dot d-green"></div>Se détacher du PIB comme seul indicateur de prospérité</div>
+          <div class="leaf"><div class="dot d-green"></div>Amsterdam : première ville à adopter le Donut (2020)</div>
+        </div>
+        <div class="explain">La nature montre qu'au premier stade les choses croissent, puis se stabilisent à maturité. Kate Raworth pose la question fondamentale : <strong>comment transformer notre économie pour qu'elle prospère sans être obligée de croître ?</strong></div>
+        <div class="src-links">
+          <a class="src-link s-oxfam" href="https://www.oxfamfrance.org/actualite/la-theorie-du-donut-une-nouvelle-economie-est-possible/" target="_blank">Oxfam France · Kate Raworth 2018</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     7 — SOLUTIONS
+════════════════════════════════════════ -->
+<div id="solutions" class="section">
+<div class="wrap">
+  <div class="stitle">Solutions identifiées</div>
+
+  <div class="intro">
+    <p>La <strong>seule solution efficace et sans risque</strong> pour contrôler l'acidification est de s'attaquer à l'origine du problème : les rejets de CO₂. L'IDDRI identifie quatre axes d'intervention complémentaires. La mise en œuvre complète de l'Accord de Paris permettrait de limiter la baisse de pH à <strong>−0,14 unité (+40 % d'acidité)</strong> contre −0,43 (+170 %) sans action.</p>
+  </div>
+
+  <div class="sol-grid">
+    <div class="sol-card">
+      <div class="sol-num">01</div>
+      <div class="sol-title">Prévenir l'acidification</div>
+      <div class="sol-text">Limiter la concentration de CO₂ dans l'atmosphère (Accord de Paris). Réduire les polluants côtiers aggravant l'acidification locale (Directive Cadre sur l'Eau). Réduire les autres gaz à effet de serre.</div>
+    </div>
+    <div class="sol-card">
+      <div class="sol-num">02</div>
+      <div class="sol-title">Renforcer la résilience</div>
+      <div class="sol-text">Mettre en place un réseau d'Aires Marines Protégées (AMP) correctement connectées. Plus les écosystèmes sont riches en biodiversité, plus ils résistent aux stress environnementaux.</div>
+    </div>
+    <div class="sol-card">
+      <div class="sol-num">03</div>
+      <div class="sol-title">Adapter les activités</div>
+      <div class="sol-text">Solutions technologiques pour la pêche et l'aquaculture (monitoring, sélection génétique, ajustement des pratiques). Anticiper avant que les limites soient infranchissables. NOAA développe des outils de prévision pour les pêcheries.</div>
+    </div>
+    <div class="sol-card">
+      <div class="sol-num">04</div>
+      <div class="sol-title">Remédier localement</div>
+      <div class="sol-text">Aquaculture de micro-algues piégeant le CO₂ (pré-étude Nouvelle-Calédonie avec IFREMER). Restauration d'écosystèmes dégradés. Apports locaux de matériaux alcalins dans les zones les plus sensibles.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <div class="stitle" style="border-left-color:var(--blue)">Actions individuelles — NOAA</div>
+  <div class="grid">
+    <div class="card c-blue">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">Transport<small>Réduire l'empreinte mobilité</small></div></div>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-blue"></div>Véhicules économes en carburant, transports en commun</div>
+        <div class="leaf"><div class="dot d-blue"></div>Vélo et marche pour les courtes distances</div>
+        <div class="leaf"><div class="dot d-blue"></div>Éviter les trajets au ralenti moteur allumé</div>
+      </div>
+      <div class="src-links">
+        <a class="src-link s-noaa" href="https://oceanacidification.noaa.gov/" target="_blank">NOAA OAP</a>
+      </div>
+    </div>
+    <div class="card c-green">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">Alimentation<small>Réduire l'empreinte alimentaire</small></div></div>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-green"></div>Manger local pour réduire transport et production</div>
+        <div class="leaf"><div class="dot d-green"></div>Réduire la consommation de viande et produits laitiers</div>
+        <div class="leaf"><div class="dot d-green"></div>Composter pour éviter la décomposition en décharge</div>
+      </div>
+      <div class="src-links">
+        <a class="src-link s-noaa" href="https://oceanacidification.noaa.gov/" target="_blank">NOAA OAP</a>
+      </div>
+    </div>
+    <div class="card c-teal">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">Habitat & Côtes<small>Réduire l'acidification côtière</small></div></div>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-teal"></div>Réduire l'usage des engrais et pesticides</div>
+        <div class="leaf"><div class="dot d-teal"></div>Améliorer le traitement des eaux usées</div>
+        <div class="leaf"><div class="dot d-teal"></div>Protéger et restaurer les habitats côtiers</div>
+      </div>
+      <span class="src">NOAA Ocean Acidification</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     8 — PROJECTION 2060
+════════════════════════════════════════ -->
+<div id="projection" class="section">
+<div class="wrap">
+  <div class="stitle">Projection 2060 — Scénario trajectoire actuelle</div>
+
+  <div class="warn">
+    <div style="font-size:1.4rem;flex-shrink:0"></div>
+    <p>Si la trajectoire actuelle est maintenue, les océans pourraient atteindre une acidité supérieure de <strong>+150 % à l'ère préindustrielle</strong>, déclenchant des crises économiques, sociales et géopolitiques en cascade.</p>
+  </div>
+
+  <div class="proj-grid">
+    <div class="pstat"><div class="pstat-val">+150 %</div><div class="pstat-lbl">Acidité vs ère préindustrielle (pH ~7,8)</div></div>
+    <div class="pstat"><div class="pstat-val">~100 %</div><div class="pstat-lbl">Effondrement récifs coralliens tropicaux</div></div>
+    <div class="pstat"><div class="pstat-val">3 Mds</div><div class="pstat-lbl">Personnes dépendant de la mer directement touchées</div></div>
+    <div class="pstat"><div class="pstat-val">Accélération</div><div class="pstat-lbl">Océans moins efficaces pour absorber le CO₂</div></div>
+    <div class="pstat"><div class="pstat-val">Effondrement</div><div class="pstat-lbl">Populations coquillages, crustacés et ptéropodes</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card c-red">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">1 — Crise alimentaire mondiale<small>Rupture des chaînes de nourriture</small></div></div>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-red"></div>Effondrement des stocks halieutiques mondiaux</div>
+        <div class="leaf"><div class="dot d-red"></div>3 milliards de personnes directement touchées</div>
+        <div class="leaf"><div class="dot d-red"></div>Hausse massive des prix des protéines marines</div>
+        <div class="leaf"><div class="dot d-red"></div>Zones les plus impactées : Asie du Sud-Est, Afrique de l'Ouest, petits États insulaires</div>
+      </div>
+    </div>
+    <div class="card c-orange">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">2 — Crise économique<small>Économie bleue détruite</small></div></div>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-orange"></div>Disparition de pans entiers de la pêche & aquaculture</div>
+        <div class="leaf"><div class="dot d-orange"></div>Effondrement du tourisme de récifs coralliens</div>
+        <div class="leaf"><div class="dot d-orange"></div>Chômage massif dans les zones côtières mondiales</div>
+      </div>
+    </div>
+    <div class="card c-pink">
+      <div class="card-hd"><div class="card-ic"></div>
+      <div class="card-title">3 — Crise sociale & géopolitique<small>Migrations et conflits</small></div></div>
+      <div class="leaves">
+        <div class="leaf"><div class="dot d-pink"></div>Migrations climatiques côtières massives</div>
+        <div class="leaf"><div class="dot d-pink"></div>Conflits pour les ressources marines restantes</div>
+        <div class="leaf"><div class="dot d-pink"></div>Instabilité dans les pays dépendants de l'économie bleue</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     9 — FRISE
+════════════════════════════════════════ -->
+<div id="frise" class="section">
+<div class="wrap">
+  <div class="stitle">Frise chronologique chronologique 2025 → 2060</div>
+  <div class="timeline">
+    <div class="tl-item y25">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2025 — État actuel</div>
+      <div class="tl-steps">
+        <div class="tl-step"><span class="arr">↓</span>Émissions de CO₂ ~ 37 Gt/an — pH océanique 8,08 (+30 % d'acidité vs 1800)</div>
+        <div class="tl-step"><span class="arr">↓</span>Absorption de 26 Mt CO₂/jour par les océans (25–30 % du total émis)</div>
+        <div class="tl-step"><span class="arr">↓</span>Formation de H₂CO₃ → libération de H⁺ → baisse progressive du pH</div>
+        <div class="tl-step"><span class="arr">↓</span>Premiers effets documentés : élevages d'huîtres touchés sur la côte NW des USA (NOAA)</div>
+      </div>
+    </div>
+    <div class="tl-item y30">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2030 — Premiers signes visibles généralisés</div>
+      <div class="tl-steps">
+        <div class="tl-step"><span class="arr">↓</span>Fragilisation accélérée des coraux tropicaux</div>
+        <div class="tl-step"><span class="arr">↓</span>Baisse de reproduction des mollusques et coquillages</div>
+        <div class="tl-step"><span class="arr">↓</span>Impact direct et mesurable sur la pêche artisanale côtière</div>
+        <div class="tl-step"><span class="arr">↓</span>Mers froides des pôles : ptéropodes en voie de disparition</div>
+      </div>
+    </div>
+    <div class="tl-item y40">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2040 — Ruptures écosystémiques</div>
+      <div class="tl-steps">
+        <div class="tl-step"><span class="arr">↓</span>Disparition de nombreux récifs coralliens tropicaux</div>
+        <div class="tl-step"><span class="arr">↓</span>Calcification réduite d'1/3 pour les coraux restants (IFREMER)</div>
+        <div class="tl-step"><span class="arr">↓</span>Effondrement des écosystèmes côtiers locaux</div>
+        <div class="tl-step"><span class="arr">↓</span>Perte massive de biodiversité marine irréversible</div>
+      </div>
+    </div>
+    <div class="tl-item y50">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2050 — Crise alimentaire émergente</div>
+      <div class="tl-steps">
+        <div class="tl-step"><span class="arr">↓</span>Rupture des chaînes alimentaires marines mondiales</div>
+        <div class="tl-step"><span class="arr">↓</span>Effondrement des ressources halieutiques mondiales</div>
+        <div class="tl-step"><span class="arr">↓</span>Crise alimentaire dans les pays côtiers dépendants</div>
+        <div class="tl-step"><span class="arr">↓</span>Migrations climatiques côtières en masse</div>
+      </div>
+    </div>
+    <div class="tl-item y60">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2060 — Cascades de crises systémiques</div>
+      <div class="tl-steps">
+        <div class="tl-step"><span class="arr">↓</span>Océans devenus puits de carbone inefficaces → moins d'absorption CO₂</div>
+        <div class="tl-step"><span class="arr">↓</span>Accélération du changement climatique global (boucle de rétroaction)</div>
+        <div class="tl-step"><span class="arr">↓</span>Crises alimentaires, économiques, sociales et géopolitiques en cascade</div>
+        <div class="tl-step"><span class="arr">↓</span>pH ~7,95 si trajectoire actuelle — retour à la chimie du XIXᵉ s. : plusieurs siècles</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     10 — SOURCES
+════════════════════════════════════════ -->
+<div id="sources" class="section">
+<div class="wrap">
+  <div class="stitle">Sources & Références</div>
+  <div class="sources-list">
+    <a class="source-link" href="https://archimer.ifremer.fr/doc/00142/25352/23434.pdf" target="_blank">
+      <span class="src-icon"></span>
+      <div><strong style="color:#fff">IFREMER — L'acidification des océans</strong><br>Lionel Loubersac & Gilles Bœuf (MNHN) · Polynésie française · 2013</div>
+    </a>
+    <a class="source-link" href="https://archimer.ifremer.fr/doc/00939/105065/117483.pdf" target="_blank">
+      <span class="src-icon"></span>
+      <div><strong style="color:#fff">IFREMER — Rapport complémentaire</strong><br>Recherches récentes sur l'acidification des milieux marins</div>
+    </a>
+    <a class="source-link" href="https://horizon.documentation.ird.fr/exl-doc/pleins_textes/2023-12/010071611.pdf" target="_blank">
+      <span class="src-icon"></span>
+      <div><strong style="color:#fff">IRD — Documentation scientifique</strong><br>Institut de Recherche pour le Développement · 2023</div>
+    </a>
+    <a class="source-link" href="https://oceanacidification.noaa.gov/" target="_blank">
+      <span class="src-icon"></span>
+      <div><strong style="color:#fff">NOAA — Ocean Acidification Program</strong><br>Recherche, monitoring, adaptation — Programme national américain</div>
+    </a>
+    <a class="source-link" href="https://www.oxfamfrance.org/actualite/la-theorie-du-donut-une-nouvelle-economie-est-possible/" target="_blank">
+      <span class="src-icon"></span>
+      <div><strong style="color:#fff">Oxfam France — La Théorie du Donut</strong><br>Kate Raworth · Plancher social & plafond environnemental · 2020</div>
+    </a>
+  </div>
+
+  <hr class="divider">
+  <div class="stitle" style="border-left-color:var(--amber)">Citation clé</div>
+  <div class="card c-dark">
+    <div class="explain" style="font-size:.82rem; font-style:normal; line-height:1.7;">
+      <strong>James Orr, CEA/CNRS (Nature, 2005) :</strong><br>
+      « De nombreuses solutions partielles existent déjà pour réduire nos émissions de CO₂. Ce qu'il manque, c'est la volonté, de notre part aussi bien que de celle de nos décideurs politiques. Si chacun de nous pouvait commencer à réfléchir aux émissions de CO₂ — 11 kg par jour et par personne, dont 4 kg absorbés par l'océan — et à la façon de les réduire, ça serait déjà un bon début. »
+    </div>
+  </div>
+</div>
+</div>
+
+<footer>ACIDIFICATION DES OCÉANS · CO₂ + H₂O → H₂CO₃ → HCO₃⁻ + H⁺ · pH 8,2 → 8,1 → 7,95 · Sources : IFREMER · NOAA · Oxfam · IRD</footer>
+
+<script>
+  function show(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+    // Re-trigger animations
+    document.querySelectorAll(`#${id} .card,#${id} .stat,#${id} .pstat,#${id} .sol-card,#${id} .ccard,#${id} .tl-item,.impact-fill`).forEach(el => {
+      el.style.animation = 'none';
+      void el.offsetHeight;
+      el.style.animation = '';
+    });
+  }
+</script>
+
+</body>
+</html>
